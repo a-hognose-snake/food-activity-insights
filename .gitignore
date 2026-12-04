@@ -25,4 +25,26 @@ datos_procesados/
 *.log
 *.out
 *.synctex.gz
-*.toc
+*.
+
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Datos originales y procesados
+datos_proyecto_INF3862/
+datos_procesados/
+
+# Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
