@@ -1,0 +1,4 @@
+campos,registros,porcentaje
+"['calorias' 'device_id' 'frecuencia_cardiaca' 'pasos' 'ts_medicion'
+ 'ts_recepcion']",2790395,87.88205567028297
+['dev' 'fc' 'kcal' 'received_at' 'steps' 'timestamp'],384764,12.117944329717032

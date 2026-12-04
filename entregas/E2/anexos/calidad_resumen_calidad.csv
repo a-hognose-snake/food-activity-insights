@@ -1,0 +1,9 @@
+regla,problema,universo,afectados,porcentaje_afectados
+R01,Esquema alternativo,3175159,384764,12.117944329717032
+R02,Duplicados excedentes,3175159,62782,1.9772868067394418
+R03,Frecuencia cardíaca faltante,3175159,72680,2.2890192270686285
+R04,Mediciones fuera de rango,3175159,2,6.298897157591163e-05
+R05,Sin vinculación válida,3175159,0,0.0
+R06,Comidas sin receta válida,22106,48,0.21713561928888084
+R07,Sincronizaciones tardías,3175159,60050,1.8912438715667466
+R08,Inconsistencias después de homologar,3175159,0,0.0

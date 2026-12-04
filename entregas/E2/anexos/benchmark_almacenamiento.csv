@@ -1,0 +1,4 @@
+formato,archivos,bytes,tamaño_MB,reduccion_pct
+CSV,1,1089247467,1089.247467,0.0
+Parquet,1,15869619,15.869619,98.5430657880061
+Parquet particionado,14,15634636,15.634636,98.56463875531784

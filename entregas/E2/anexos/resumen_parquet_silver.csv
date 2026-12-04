@@ -1,0 +1,5 @@
+entidad,archivos,filas,tamaño_MB,filas_duckdb,diferencia
+comidas,1,22058,0.895368,22058,0
+mediciones,14,3112377,15.634636,3112377,0
+recetas,1,522517,13.160221,522517,0
+sesiones,1,4744,0.109673,4744,0

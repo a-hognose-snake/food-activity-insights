@@ -1,0 +1,46 @@
+consulta,formato,repeticion,tiempo_segundos
+Q1 - Agregación completa,CSV,1,0.36273370776325464
+Q1 - Agregación completa,CSV,2,0.3423024592921138
+Q1 - Agregación completa,CSV,3,0.404057125095278
+Q1 - Agregación completa,CSV,4,0.34838949982076883
+Q1 - Agregación completa,CSV,5,0.3410799582488835
+Q1 - Agregación completa,Parquet,1,0.007661624811589718
+Q1 - Agregación completa,Parquet,2,0.006594249978661537
+Q1 - Agregación completa,Parquet,3,0.0066770832054317
+Q1 - Agregación completa,Parquet,4,0.007113167084753513
+Q1 - Agregación completa,Parquet,5,0.006875291932374239
+Q1 - Agregación completa,Parquet particionado,1,0.007239666301757097
+Q1 - Agregación completa,Parquet particionado,2,0.007668707985430956
+Q1 - Agregación completa,Parquet particionado,3,0.00719125010073185
+Q1 - Agregación completa,Parquet particionado,4,0.00746187474578619
+Q1 - Agregación completa,Parquet particionado,5,0.00727937463670969
+Q2 - Filtro por fecha,CSV,1,0.37744245771318674
+Q2 - Filtro por fecha,CSV,2,0.35357395885512233
+Q2 - Filtro por fecha,CSV,3,0.35831400007009506
+Q2 - Filtro por fecha,CSV,4,0.46554754162207246
+Q2 - Filtro por fecha,CSV,5,0.5564659587107599
+Q2 - Filtro por fecha,Parquet,1,0.004661249928176403
+Q2 - Filtro por fecha,Parquet,2,0.0054339999333024025
+Q2 - Filtro por fecha,Parquet,3,0.04693016689270735
+Q2 - Filtro por fecha,Parquet,4,0.03546570893377066
+Q2 - Filtro por fecha,Parquet,5,0.030568167101591825
+Q2 - Filtro por fecha,Parquet particionado,1,0.0033480003476142883
+Q2 - Filtro por fecha,Parquet particionado,2,0.004186125006526709
+Q2 - Filtro por fecha,Parquet particionado,3,0.0037708752788603306
+Q2 - Filtro por fecha,Parquet particionado,4,0.013470625039190054
+Q2 - Filtro por fecha,Parquet particionado,5,0.00701791699975729
+Q3 - Fecha y usuario,CSV,1,0.3733528326265514
+Q3 - Fecha y usuario,CSV,2,0.36722833337262273
+Q3 - Fecha y usuario,CSV,3,0.4091760413721204
+Q3 - Fecha y usuario,CSV,4,0.3889272501692176
+Q3 - Fecha y usuario,CSV,5,0.5239116246812046
+Q3 - Fecha y usuario,Parquet,1,0.002389832865446806
+Q3 - Fecha y usuario,Parquet,2,0.0024062078446149826
+Q3 - Fecha y usuario,Parquet,3,0.002182750031352043
+Q3 - Fecha y usuario,Parquet,4,0.0020566247403621674
+Q3 - Fecha y usuario,Parquet,5,0.0022315410897135735
+Q3 - Fecha y usuario,Parquet particionado,1,0.002304625231772661
+Q3 - Fecha y usuario,Parquet particionado,2,0.0022777081467211246
+Q3 - Fecha y usuario,Parquet particionado,3,0.002035540994256735
+Q3 - Fecha y usuario,Parquet particionado,4,0.0020809159614145756
+Q3 - Fecha y usuario,Parquet particionado,5,0.002055875025689602

@@ -1,0 +1,5 @@
+etapa,registros,registros_separados,retencion_pct
+Bronze normalizada,3175159,0,100.0
+Validación y deduplicación,3112377,62782,98.02271319326056
+Vinculación temporal,3112377,0,98.02271319326056
+Silver final,3112377,0,98.02271319326056
