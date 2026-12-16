@@ -58,7 +58,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                   Portal de usuario
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  Actividad, nutrición y dispositivos.
+                  Actividad, nutrición, sesiones y cobertura.
                 </div>
               </div>
             </Button>
@@ -75,7 +75,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                   Portal de administrador
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  Monitoreo, calidad y arquitectura.
+                  Volumen, calidad y trazabilidad histórica.
                 </div>
               </div>
             </Button>
@@ -84,7 +84,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
         </Card>
 
         <p className="text-center text-xs text-muted-foreground">
-          Modo demostración · INF3862 · Pontificia Universidad Católica de Chile
+          Roles simulados · Sin autenticación ni datos personales · INF3862
         </p>
 
       </div>

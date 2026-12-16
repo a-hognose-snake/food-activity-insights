@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>INF3862 · Entrega 3 · Food & Activity Insights</title>
+<style>
+@page { size: A4; margin: 13mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #172033; font-family: Arial, Helvetica, sans-serif; font-size: 9.2pt; line-height: 1.34; background: white; }
+.page { min-height: 271mm; page-break-after: always; position: relative; padding-bottom: 9mm; }
+.page:last-child { page-break-after: auto; }
+h1 { color: #0f172a; font-size: 28pt; line-height: 1.08; margin: 0 0 7mm; }
+h2 { color: #0f766e; font-size: 16pt; margin: 0 0 4mm; border-bottom: 1px solid #cbd5e1; padding-bottom: 2mm; }
+h3 { color: #1e293b; font-size: 11pt; margin: 4mm 0 1.5mm; }
+p, ul, ol { margin: 0 0 2.5mm; }
+ul, ol { padding-left: 5mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 8.2pt; }
+th, td { border: 1px solid #cbd5e1; padding: 1.4mm 1.8mm; vertical-align: top; }
+th { background: #e8f3f1; color: #134e4a; text-align: left; }
+.kicker { color: #0f766e; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; }
+.subtitle { color: #475569; font-size: 13pt; max-width: 150mm; }
+.footer { position: absolute; bottom: 0; left: 0; right: 0; border-top: 1px solid #cbd5e1; padding-top: 2mm; color: #64748b; font-size: 7.5pt; display: flex; justify-content: space-between; }
+.callout { background: #f0fdfa; border-left: 4px solid #0f766e; padding: 3mm; margin: 3mm 0; }
+.warn { background: #fffbeb; border-left-color: #d97706; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.card { border: 1px solid #cbd5e1; border-radius: 2mm; padding: 3mm; }
+.metric { font-size: 17pt; color: #0f766e; font-weight: bold; }
+.code { font-family: "Courier New", monospace; background: #f1f5f9; padding: .3mm 1mm; }
+.mermaid { border: 1px solid #cbd5e1; padding: 4mm; text-align: center; background: #f8fafc; font-weight: bold; line-height: 2; }
+.thumb { width: 100%; height: 70mm; object-fit: cover; object-position: top; border: 1px solid #cbd5e1; }
+.small { color: #475569; font-size: 8pt; }
+</style>
+</head>
+<body>
+<section class="page">
+  <p class="kicker">INF3862 · Plataformas Big Data para Data Science</p>
+  <h1>Food & Activity Insights</h1>
+  <p class="subtitle">Entrega 3 — datos de modelamiento, producto analítico y arquitectura final</p>
+  <div style="height:22mm"></div>
+  <div class="callout">
+    <strong>Producto:</strong> dashboard descriptivo que integra actividad wearable, nutrición estimada de recetas y sesiones deportivas. El alcance es exploratorio; no entrega diagnósticos, recomendaciones clínicas ni balance energético real.
+  </div>
+  <div class="grid">
+    <div class="card"><div class="metric">2 vistas</div><p>Resumen personal y resumen global de administración, sin páginas placeholder.</p></div>
+    <div class="card"><div class="metric">14.015</div><p>filas usuario-día en Gold utilizadas por la capa de serving.</p></div>
+    <div class="card"><div class="metric">10 features</div><p>incluidas ventanas de siete días, cobertura temporal y variables de calendario.</p></div>
+    <div class="card"><div class="metric">300</div><p>usuarios seudonimizados en el snapshot publicado.</p></div>
+  </div>
+  <h3>Evolución desde E1 y E2</h3>
+  <p>E1 definió el caso y los modelos OLTP/OLAP. E2 implementó ELT Bronze–Silver–Gold, validaciones, Parquet y análisis de escala. E3 agrega la tabla temporal, un baseline honesto, una capa serving estática, el dashboard, la arquitectura concreta y el plan operacional.</p>
+  <h3>Repositorios y ejecución</h3>
+  <p><strong>Repositorio:</strong> https://github.com/a-hognose-snake/food-activity-insights</p>
+  <p><strong>Dashboard:</strong> https://a-hognose-snake.github.io/food-activity-insights/</p>
+  <p><strong>Autor:</strong> Proyecto individual · Pontificia Universidad Católica de Chile</p>
+  <div class="footer"><span>Entrega 3 · 16 de diciembre de 2026</span><span>1 / 10</span></div>
+</section>
+
+<section class="page">
+  <h2>1. Definición del producto y del dataset</h2>
+  <h3>Pregunta de uso</h3>
+  <p>¿Cómo evolucionan los patrones registrados de actividad física y alimentación de un usuario, considerando cobertura desigual y sin atribuir causalidad?</p>
+  <h3>Unidad de observación</h3>
+  <p>Una fila por combinación de <span class="code">AuthorId</span> y <span class="code">fecha_local</span>. Para construir ventanas de calendario completas, E3 materializa 18.300 combinaciones potenciales (300 usuarios × 61 fechas); los valores ausentes permanecen nulos.</p>
+  <h3>Variable objetivo / métrica</h3>
+  <p>La métrica evaluada es <span class="code">pasos_totales</span> del día actual para verificar un baseline trivial. El producto principal no predice: compara indicadores del período seleccionado contra un período anterior de igual duración y presenta cobertura y denominadores.</p>
+  <table>
+    <tr><th>Fuente</th><th>Unidad original</th><th>Transformación hacia usuario-día</th></tr>
+    <tr><td>Wearable</td><td>Medición</td><td>Deduplicación, normalización, fecha local y agregación diaria.</td></tr>
+    <tr><td>Comidas + recetas</td><td>Registro de receta preparada</td><td>Join por RecipeId, suma de porciones, calorías y macronutrientes.</td></tr>
+    <tr><td>Sesiones</td><td>Sesión deportiva</td><td>Suma de duración, distancia y calorías declaradas por día.</td></tr>
+  </table>
+  <h3>Disponibilidad temporal</h3>
+  <ul>
+    <li>Gold cubre 61 fechas observadas: 15-12-2007 a 13-02-2008.</li>
+    <li>La muestra wearable sólo tiene mediciones entre 16-12-2007 y 29-12-2007.</li>
+    <li>Comidas y sesiones tienen cobertura más amplia. 61 fechas observadas no significan 61 días de wearable.</li>
+  </ul>
+  <div class="callout warn"><strong>Regla obligatoria:</strong> ausencia de registros no implica ausencia de actividad o alimentación. Las visualizaciones no sustituyen nulos por cero.</div>
+  <div class="footer"><span>Definición del dataset</span><span>2 / 10</span></div>
+</section>
+
+<section class="page">
+  <h2>2. Variables, ventana temporal y fuga</h2>
+  <h3>Features disponibles para cada usuario-día</h3>
+  <table>
+    <tr><th>Variable</th><th>Origen</th><th>Transformación</th></tr>
+    <tr><td>pasos_promedio_7d_previos</td><td>Gold: pasos_totales</td><td>Promedio de 7 días calendario anteriores.</td></tr>
+    <tr><td>calorias_actividad_promedio_7d_previos</td><td>Gold: calorias_registradas</td><td>Promedio de 7 días anteriores, ignorando nulos.</td></tr>
+    <tr><td>comidas_acumuladas_7d_previas</td><td>Gold: cantidad_comidas</td><td>Suma de la semana anterior.</td></tr>
+    <tr><td>minutos_sesiones_acumulados_7d_previos</td><td>Gold: actividad_minutos</td><td>Suma de sesiones en 7 días anteriores.</td></tr>
+    <tr><td>fc_promedio_7d_previo</td><td>Gold: fc_promedio</td><td>Promedio simple descriptivo de días válidos.</td></tr>
+    <tr><td>dias_medicion/comida/sesion_7d_previos</td><td>Flags de cobertura</td><td>Conteo de días con cada fuente.</td></tr>
+    <tr><td>dia_semana, es_fin_semana</td><td>fecha_local</td><td>Calendario derivado determinísticamente.</td></tr>
+  </table>
+  <h3>Prevención de fuga</h3>
+  <ol>
+    <li>Se completa primero el calendario usuario-día.</li>
+    <li>Se aplica <span class="code">shift(1)</span> antes de cada ventana, excluyendo pasos del día actual.</li>
+    <li>No se utilizan features calculadas con filas futuras.</li>
+    <li>El split es temporal, no aleatorio.</li>
+    <li>El promedio histórico se estima con train y sólo después se aplica a evaluación.</li>
+  </ol>
+  <h3>Separación temporal</h3>
+  <table>
+    <tr><th>Partición</th><th>Fechas</th><th>Filas con objetivo</th></tr>
+    <tr><td>Train</td><td>16-12-2007 a 24-12-2007</td><td>2.133</td></tr>
+    <tr><td>Evaluación</td><td>25-12-2007 a 29-12-2007</td><td>1.218</td></tr>
+  </table>
+  <p>La fecha de corte 25-12-2007 conserva pasado antes de futuro. 1.197 filas tienen baseline del propio usuario disponible.</p>
+  <div class="footer"><span>Dataset y temporalidad</span><span>3 / 10</span></div>
+</section>
+
+<section class="page">
+  <h2>3. Implementación y baseline descriptivo</h2>
+  <h3>Pipeline E3</h3>
+  <ol>
+    <li><span class="code">build_modeling_dataset.py</span> lee Gold y construye el calendario usuario-día.</li>
+    <li>Calcula diez features temporales y de cobertura.</li>
+    <li>Separa train/evaluación, ajusta un promedio histórico por usuario y calcula error absoluto.</li>
+    <li>Persiste Parquet, CSV de evaluación y JSON con metadatos.</li>
+    <li><span class="code">export_dashboard.py</span> seudonimiza usuarios y genera tres JSON más metadata con SHA-256.</li>
+  </ol>
+  <div class="callout">
+    <strong>Baseline:</strong> promedio de pasos históricos del usuario en train. Resultado de referencia: MAE = <strong>3.297,07 pasos</strong> sobre 1.197 filas de evaluación con baseline. No se concluye que el baseline sea “bueno”; sólo se demuestra una evaluación honesta y reproducible.
+  </div>
+  <h3>Dashboard</h3>
+  <div class="grid">
+    <div>
+      <img class="thumb" src="anexos/dashboard_usuario.png" alt="Vista de usuario">
+      <p class="small">Vista usuario: filtros, seis indicadores, evolución, macronutrientes y cobertura.</p>
+    </div>
+    <div>
+      <img class="thumb" src="anexos/dashboard_admin.png" alt="Vista de administrador">
+      <p class="small">Vista administrador: volumen, retención, duplicados, cobertura y controles históricos.</p>
+    </div>
+  </div>
+  <p>Las comparaciones usan un período anterior de igual duración, sólo valores válidos y no representan una meta clínica. Los huecos permanecen explícitos.</p>
+  <div class="footer"><span>Implementación y dashboard</span><span>4 / 10</span></div>
+</section>
+
+<section class="page">
+  <h2>4. Arquitectura tecnológica final</h2>
+  <div class="mermaid">Food.com + wearable → Bronze local<br>↓ DuckDB / Python<br>Silver Parquet + validaciones → Gold usuario-día<br>↓ Exportador agregado + seudónimos<br>Serving JSON + metadata → React / TypeScript / Vite / Recharts<br>↓ GitHub Actions → GitHub Pages</div>
+  <h3>Capas y responsabilidades</h3>
+  <table>
+    <tr><th>Capa</th><th>Plataforma E3</th><th>Responsabilidad</th></tr>
+    <tr><td>Fuentes</td><td>Archivos CSV/JSONL/Parquet</td><td>Recetas, reseñas, dispositivos, mediciones, sesiones y comidas.</td></tr>
+    <tr><td>Bronze/Silver</td><td>Python + DuckDB + Parquet</td><td>Ingesta, homologación, deduplicación, validaciones y reproceso.</td></tr>
+    <tr><td>Gold</td><td>DuckDB + Parquet</td><td>Hechos y dimensiones agregados a usuario-día.</td></tr>
+    <tr><td>Modelamiento</td><td>pandas + PyArrow</td><td>Calendario, features de siete días, split temporal y baseline.</td></tr>
+    <tr><td>Serving</td><td>JSON estático</td><td>Datos agregados, seudónimos, resumen administrativo y hashes.</td></tr>
+    <tr><td>Consumo</td><td>React, TypeScript, Vite, Recharts</td><td>Dos vistas responsivas y filtros semánticamente válidos.</td></tr>
+    <tr><td>Despliegue</td><td>GitHub Actions + Pages</td><td>Build reproducible y publicación estática.</td></tr>
+  </table>
+  <h3>Decisión clave</h3>
+  <p>No se adopta Spark, Airflow, un warehouse ni una API porque la muestra cabe localmente y el consumo es histórico y fijo. Esas piezas se incorporarían sólo si aumentaran volumen, frecuencia o concurrencia.</p>
+  <div class="footer"><span>Arquitectura final</span><span>5 / 10</span></div>
+</section>
+
+<section class="page">
+  <h2>5. Comparación de alternativas y costos</h2>
+  <table>
+    <tr><th>Capa</th><th>Alternativas</th><th>Elección y criterio</th><th>Desventaja aceptada</th></tr>
+    <tr><td>Almacenamiento</td><td>Parquet local / PostgreSQL / lakehouse</td><td>Parquet: compresión, lectura columnar, sin servicio.</td><td>Sin concurrencia ni control central de permisos.</td></tr>
+    <tr><td>Procesamiento</td><td>pandas / DuckDB / Spark</td><td>DuckDB + pandas por volumen local y evidencia E2.</td><td>No escala horizontalmente sin rediseño.</td></tr>
+    <tr><td>Serving</td><td>JSON / API / warehouse</td><td>JSON agregado por dos vistas y lectura histórica.</td><td>Requiere regenerar artefactos para actualizar.</td></tr>
+    <tr><td>Consumo</td><td>Power BI / Superset / React</td><td>React permite control de UX, filtros y despliegue web.</td><td>Mayor trabajo frontend que una herramienta BI.</td></tr>
+    <tr><td>Orquestación</td><td>GitHub Actions / Airflow / Prefect</td><td>Actions para build/despliegue académico.</td><td>No orquesta incrementales productivos.</td></tr>
+  </table>
+  <h3>Costo mensual</h3>
+  <ul>
+    <li><strong>Académico actual: decenas de dólares o menos.</strong> Repositorio, Pages y Actions operan dentro de cuota gratuita; E2/E3 se ejecutan localmente.</li>
+    <li><strong>Evolución productiva: cientos de dólares mensuales.</strong> Un bucket/object storage, orquestador, catálogo y dashboard administrado elevan el costo según retención, transferencia, minutos de cómputo, consultas y disponibilidad.</li>
+    <li><strong>Miles sólo si hay escala o SLA.</strong> Spark, warehouse y servicios multi-región no se justifican con esta muestra.</li>
+  </ul>
+  <h3>Piezas postergadas</h3>
+  <p>Backend privado, autenticación real, streaming, catálogo central, feature store, monitoreo en tiempo real y RAG/GenAI. Se posponen porque no resuelven una necesidad demostrada del caso actual y aumentarían operación.</p>
+  <div class="footer"><span>Tecnología y costo</span><span>6 / 10</span></div>
+</section>
+
+<section class="page">
+  <h2>6. Operación, actualización y recuperación</h2>
+  <h3>Frecuencia y actualización</h3>
+  <p>Se propone actualización batch diaria para una futura operación. Cuando cambia un dato de origen se ejecutan E2/E3 en orden, se regeneran Gold, el dataset temporal y los JSON; luego GitHub Actions construye y publica Pages. La latencia esperada es del orden de un ciclo batch, no tiempo real.</p>
+  <h3>Idempotencia y fallos</h3>
+  <ol>
+    <li>Identificar particiones o fechas afectadas por recepción tardía.</li>
+    <li>Releer originales desde Bronze y reconstruir Silver/Gold para ese rango.</li>
+    <li>Validar recuentos, claves nulas/duplicadas, retención y cobertura.</li>
+    <li>Reemplazar la salida completa, no anexar archivos ambiguos.</li>
+    <li>Regenerar metadata y hashes antes de publicar.</li>
+  </ol>
+  <div class="callout warn">La interfaz representa resultados históricos. No afirma que estos mecanismos hayan ejecutado automáticamente: el workflow actual automatiza el build web, mientras que el reproceso incremental continúa como diseño operativo por validar.</div>
+  <h3>Recuperación</h3>
+  <p>Ante una carga fallida se conserva la versión anterior publicada, se corrige o rellena el rango, se comparan controles y se repite el paso completo. La deduplicación por dispositivo/timestamp y la clave usuario-fecha evitan duplicar observaciones.</p>
+  <h3>Trazabilidad</h3>
+  <ul>
+    <li>Metadata con <span class="code">schema_version</span>, fecha, fuente, conteos y lista de archivos.</li>
+    <li>SHA-256 del dataset de actividad y del Parquet de modelamiento.</li>
+    <li>Git commits, workflow y anexos de calidad como linaje de la entrega.</li>
+  </ul>
+  <div class="footer"><span>Operación y recuperación</span><span>7 / 10</span></div>
+</section>
+
+<section class="page">
+  <h2>7. Monitoreo, accesos y gobierno</h2>
+  <h3>Monitoreo implementado o documentado</h3>
+  <table>
+    <tr><th>Dimensión</th><th>Señal</th><th>Acción</th></tr>
+    <tr><td>Pipeline</td><td>Recuentos por fuente, retención Silver, estado de build/exportación</td><td>Bloquear publicación y reprocesar.</td></tr>
+    <tr><td>Calidad</td><td>Claves nulas/duplicadas, rangos, joins y duplicados</td><td>Investigar rango y reglas afectadas.</td></tr>
+    <tr><td>Cobertura</td><td>Días con mediciones, comidas, sesiones y tres fuentes</td><td>Marcar comparaciones de baja disponibilidad.</td></tr>
+    <tr><td>Frescura</td><td>Fecha de exportación y rango del snapshot</td><td>Avisar si la actualización esperada no llega.</td></tr>
+    <tr><td>Producto</td><td>Errores de carga web, build/lint y hash publicado</td><td>Rollback al artefacto anterior.</td></tr>
+  </table>
+  <h3>Accesos y sensibilidad</h3>
+  <ul>
+    <li>AuthorId se reemplaza por <span class="code">usuario_001…usuario_300</span>; RecipeId no se publica.</li>
+    <li>Los datos wearable del curso son sintéticos. No se publican archivos originales, Silver ni credenciales.</li>
+    <li>Los roles del frontend son simulados: cambiar a “administrador” no constituye autorización.</li>
+    <li>GitHub Pages es público; un entorno privado requeriría backend, autenticación y control por rol.</li>
+  </ul>
+  <h3>Gobierno</h3>
+  <p>El README, <span class="code">decisiones.md</span>, metadata, scripts, anexos y PDF forman el registro de decisiones. La cobertura, licencia y límites interpretativos deben revisarse antes de publicar datos derivados fuera del curso.</p>
+  <h3>Componente GenAI</h3>
+  <p>No se incorpora. Una futura función de consulta sobre reseñas requeriría filtros por permisos, citas, evaluación de alucinación y una política de recuperación; agregaría complejidad sin responder al objetivo descriptivo.</p>
+  <div class="footer"><span>Monitoreo y gobierno</span><span>8 / 10</span></div>
+</section>
+
+<section class="page">
+  <h2>8. Versionamiento, reproducibilidad y evidencia</h2>
+  <h3>Versiones del dataset</h3>
+  <p>El snapshot visible usa versión de esquema 1.0.0, granularidad usuario-día y hash SHA-256. Para reproducirlo en seis meses se conserva: datos de origen con fecha de corte, commit del repositorio, versión de Python/uv, scripts, configuración, Gold resultante y hash del artefacto.</p>
+  <h3>Archivos E3</h3>
+  <table>
+    <tr><th>Entregable</th><th>Contenido</th></tr>
+    <tr><td>pipeline_e3.ipynb</td><td>Construcción, validaciones, split y baseline ejecutable.</td></tr>
+    <tr><td>build_modeling_dataset.py</td><td>Implementación reproducible de dataset y evaluación.</td></tr>
+    <tr><td>export_dashboard.py</td><td>Seudonimización, serving, resumen admin, metadata y hashes.</td></tr>
+    <tr><td>tabla_modelamiento_usuario_dia.parquet</td><td>18.300 filas de calendario con 10 features.</td></tr>
+    <tr><td>resumen_modelamiento_e3.json</td><td>Fechas, conteos, baseline, features y hash.</td></tr>
+    <tr><td>dashboard/</td><td>Frontend React de usuario y administrador.</td></tr>
+  </table>
+  <h3>Validaciones ejecutadas</h3>
+  <ul>
+    <li>Notebook E3 ejecutado de principio a fin con nbconvert.</li>
+    <li>Scripts Python compilados y ejecutados con <span class="code">uv run</span>.</li>
+    <li>TypeScript y Vite construyen sin errores.</li>
+    <li>ESLint finaliza sin errores.</li>
+    <li>Las dos vistas y rutas se comprobaron en navegador local.</li>
+  </ul>
+  <h3>Comandos</h3>
+  <p class="code">uv sync<br>uv run python entregas/E3/src/build_modeling_dataset.py<br>uv run python entregas/E3/src/export_dashboard.py --allow-public-export<br>cd dashboard &amp;&amp; npm ci &amp;&amp; npm run lint &amp;&amp; npm run build</p>
+  <div class="footer"><span>Reproducibilidad</span><span>9 / 10</span></div>
+</section>
+
+<section class="page">
+  <h2>9. Conclusiones y cumplimiento</h2>
+  <h3>Conclusión técnica</h3>
+  <p>La solución prioriza coherencia por sobre complejidad: DuckDB y Parquet bastan para E2/E3; el dashboard consume un serving pequeño; el producto deja sólo dos vistas completas; y las comparaciones respetan cobertura, nulos y temporalidad.</p>
+  <h3>Cobertura de criterios E3</h3>
+  <table>
+    <tr><th>Criterio</th><th>Evidencia</th></tr>
+    <tr><td>Dataset, objetivo, cinco features, ventana, fuga y versión</td><td>Notebook, script, resumen JSON y páginas 2–3.</td></tr>
+    <tr><td>Dashboard o modelo base y referencia trivial</td><td>Dos vistas completas, baseline temporal y MAE de 3.297,07 pasos.</td></tr>
+    <tr><td>Arquitectura y tres capas comparadas</td><td>Diagrama, cinco comparaciones y análisis de costos.</td></tr>
+    <tr><td>Actualización, recuperación, trazabilidad y monitoreo</td><td>Plan operativo, hashes, controles y workflow.</td></tr>
+    <tr><td>Accesos y gobierno</td><td>Seudonimización, roles simulados, exclusión de secretos y datos originales.</td></tr>
+    <tr><td>Coherencia con E1/E2</td><td>Dashboard descriptivo preservado; Gold E2 evoluciona a serving E3.</td></tr>
+  </table>
+  <h3>Limitación principal</h3>
+  <p>El dashboard no recibe datos en tiempo real ni tiene autorización real. Son límites explícitos de GitHub Pages y del alcance académico. La prioridad fue una entrega reproducible, simple, honesta y visualmente completa.</p>
+  <div class="callout"><strong>Resultado:</strong> E3 queda lista para evaluación con dataset temporal, baseline descriptivo, producto de dos roles, arquitectura y operación documentadas, y entregables ejecutables en el repositorio.</div>
+  <div class="footer"><span>Conclusiones</span><span>10 / 10</span></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,87 @@
+{
+  "users": 300,
+  "users_with_data": 300,
+  "records": 14015,
+  "observed_dates": 61,
+  "date_range": {
+    "start": "2007-12-15",
+    "end": "2008-02-13"
+  },
+  "source_coverage": {
+    "measurements": 3351,
+    "meals": 11906,
+    "sessions": 4744,
+    "activity_and_nutrition": 2358,
+    "all_three_sources": 683
+  },
+  "latency": {
+    "average_hours": 4.851352578227233,
+    "rows_with_late_measurements": 383
+  },
+  "e2_pipeline": {
+    "measurement_sample": 3175159,
+    "silver_measurements": 3112377,
+    "duplicates_removed": 62782,
+    "silver_retention_pct": 98.02271319326056,
+    "quality_controls": [
+      {
+        "regla": "R01",
+        "problema": "Esquema alternativo",
+        "universo": 3175159,
+        "afectados": 384764,
+        "porcentaje_afectados": 12.117944329717032
+      },
+      {
+        "regla": "R02",
+        "problema": "Duplicados excedentes",
+        "universo": 3175159,
+        "afectados": 62782,
+        "porcentaje_afectados": 1.9772868067394418
+      },
+      {
+        "regla": "R03",
+        "problema": "Frecuencia cardíaca faltante",
+        "universo": 3175159,
+        "afectados": 72680,
+        "porcentaje_afectados": 2.2890192270686285
+      },
+      {
+        "regla": "R04",
+        "problema": "Mediciones fuera de rango",
+        "universo": 3175159,
+        "afectados": 2,
+        "porcentaje_afectados": 6.298897157591163e-05
+      },
+      {
+        "regla": "R05",
+        "problema": "Sin vinculación válida",
+        "universo": 3175159,
+        "afectados": 0,
+        "porcentaje_afectados": 0.0
+      },
+      {
+        "regla": "R06",
+        "problema": "Comidas sin receta válida",
+        "universo": 22106,
+        "afectados": 48,
+        "porcentaje_afectados": 0.21713561928888084
+      },
+      {
+        "regla": "R07",
+        "problema": "Sincronizaciones tardías",
+        "universo": 3175159,
+        "afectados": 60050,
+        "porcentaje_afectados": 1.8912438715667466
+      },
+      {
+        "regla": "R08",
+        "problema": "Inconsistencias después de homologar",
+        "universo": 3175159,
+        "afectados": 0,
+        "porcentaje_afectados": 0.0
+      }
+    ],
+    "gold_duplicate_keys": 0,
+    "gold_null_keys": 0
+  }
+}

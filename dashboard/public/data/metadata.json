@@ -1,0 +1,29 @@
+{
+  "project": "Food & Activity Insights",
+  "schema_version": "1.0.0",
+  "source": "E2 - Gold",
+  "granularity": "user-day",
+  "privacy": "pseudonymized user ids; no raw identifiers",
+  "exported_at": "2026-12-16T23:53:56.180539+00:00",
+  "date_range": {
+    "start": "2007-12-15",
+    "end": "2008-02-13"
+  },
+  "counts": {
+    "users": 300,
+    "users_with_data": 300,
+    "records": 14015,
+    "observed_dates": 61
+  },
+  "coverage": {
+    "measurements": 3351,
+    "meals": 11906,
+    "sessions": 4744
+  },
+  "dataset_sha256": "ce92fbe9f2c5c8f79cc9351a7f93bd12dc73c726e59f78da30f7ccac1df30452",
+  "files": [
+    "users.json",
+    "activity_daily.json",
+    "admin_summary.json"
+  ]
+}

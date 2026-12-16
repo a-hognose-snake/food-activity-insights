@@ -1,0 +1,31 @@
+{
+  "unit": "usuario-día con calendario completo dentro del rango observado",
+  "target": "pasos_totales del día actual (solo evaluación descriptiva)",
+  "features": [
+    "pasos_promedio_7d_previos",
+    "calorias_actividad_promedio_7d_previos",
+    "comidas_acumuladas_7d_previas",
+    "minutos_sesiones_acumulados_7d_previos",
+    "fc_promedio_7d_previo",
+    "dias_medicion_7d_previos",
+    "dias_comida_7d_previos",
+    "dias_sesion_7d_previos",
+    "dia_semana",
+    "es_fin_semana"
+  ],
+  "window": "7 días calendario anteriores; el día actual se excluye mediante shift(1)",
+  "split_date": "2007-12-25",
+  "train_rows": 2133,
+  "evaluation_rows": 1218,
+  "baseline_evaluation_rows": 1197,
+  "baseline_mae_steps": 3297.0682145177757,
+  "train_date_range": {
+    "start": "2007-12-16",
+    "end": "2007-12-24"
+  },
+  "evaluation_date_range": {
+    "start": "2007-12-25",
+    "end": "2007-12-29"
+  },
+  "dataset_sha256": "ac393429d8c2528155b0cd15a4fb9d57f5b66cf0bdf0ddb5caf23ce510ea5bf8"
+}

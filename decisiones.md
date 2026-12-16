@@ -1,8 +1,9 @@
 # Registro de decisiones - Food & Activity Insights
 
 **Curso:** INF3862 · Plataformas Big Data para Data Science  
-**Última actualización:** 3 de diciembre de 2026  
-**Etapa actual:** E2 - Ingesta y procesamiento
+**Última actualización:** 16 de diciembre de 2026
+
+**Etapa actual:** E3 - Producto analítico y arquitectura final
 
 ## 1. Propósito
 
@@ -52,6 +53,21 @@ y sus justificaciones durante E1, E2 y E3.
 | D23 | 2026-12-03 | Reprocesar fechas afectadas por registros tardíos. | Procesar únicamente nuevas recepciones. | Permite actualizar indicadores históricos.                                  | Por validar |
 | D24 | 2026-12-03 | Reemplazar particiones de forma controlada.        | Agregar archivos en cada ejecución.     | Busca garantizar la idempotencia del pipeline.                              | Por validar |
 
+### E3 — Producto analítico y arquitectura final
+
+| ID  | Fecha      | Decisión | Alternativa | Justificación | Estado |
+| --- | ---------- | -------- | ----------- | ------------- | ------ |
+| D25 | 2026-12-16 | Mantener un dashboard descriptivo, sin ML artificial. | Entrenar un modelo predictivo de baja evidencia. | El enunciado permite dashboard con indicadores y el caso no busca diagnóstico o pronóstico clínico. | Validada |
+| D26 | 2026-12-16 | Reducir el producto a una vista de usuario y una de administrador. | Implementar todas las vistas propuestas en E1. | Dos vistas completas son más coherentes y evaluables que múltiples rutas con placeholders. | Adoptada |
+| D27 | 2026-12-16 | Usar JSON agregado como capa serving. | API/warehouse administrado o Parquet en navegador. | El volumen es pequeño, los patrones de acceso son fijos y GitHub Pages no tiene backend. | Validada |
+| D28 | 2026-12-16 | Seudonimizar usuarios en la publicación. | Publicar AuthorId. | El dashboard sólo necesita identificar perfiles de forma local; se reduce exposición innecesaria. | Adoptada |
+| D29 | 2026-12-16 | Comparar cada período con un período anterior de igual duración. | Promedio global o balance energético. | Produce un baseline descriptivo reproducible sin interpretar causalidad ni sumar fuentes superpuestas. | Adoptada |
+| D30 | 2026-12-16 | Features con ventana de 7 días anteriores mediante `shift(1)`. | Rolling que incluye el día actual. | Evita fuga al asegurar que el valor objetivo no esté disponible al momento de calcular la feature. | Validada |
+| D31 | 2026-12-16 | Separar temporalmente train/evaluación dentro de la ventana con pasos. | Split aleatorio. | El producto utiliza secuencias históricas y el split aleatorio mezclaría pasado y futuro. | Validada |
+| D32 | 2026-12-16 | Publicar React mediante GitHub Pages y GitHub Actions. | Hosting con backend o plataforma BI. | Minimiza costo y operación para un sitio estático versionado. | Adoptada |
+| D33 | 2026-12-16 | Simular roles únicamente en frontend. | Implementar autenticación y autorización. | GitHub Pages no entrega un backend privado; la entrega no maneja credenciales ni datos personales reales. | Adoptada |
+| D34 | 2026-12-16 | No incorporar Spark, Airflow, Superset o un warehouse administrado todavía. | Infraestructura productiva completa. | La evidencia E2 muestra que DuckDB local basta y las piezas adicionales sumarían operación sin necesidad actual. | Validada |
+
 ## 3. Revisión de decisiones de E1
 
 | ID  | Revisión durante E2                                                    |
@@ -71,11 +87,13 @@ y sus justificaciones durante E1, E2 y E3.
 - Validar las unidades de pasos, calorías y porciones.
 - Definir la estrategia de actualización incremental.
 
-## 5. Próxima etapa — E3
+## 5. Resultado de E3
 
-- Construir el dashboard descriptivo.
-- Definir la arquitectura tecnológica final.
-- Definir mecanismos de actualización, calidad y gobierno de datos.
+- Dashboard descriptivo con vistas de usuario y administrador.
+- Dataset de modelamiento usuario-día con diez variables y ventana de siete días.
+- Baseline temporal con separación train/evaluación y hash del dataset.
+- Arquitectura estática concreta para GitHub Pages, con límites operativos explícitos.
+- Plan de actualización batch, reproceso, trazabilidad, monitoreo, accesos y gobierno.
 
 ## 6. Historial de cambios
 
@@ -83,6 +101,7 @@ y sus justificaciones durante E1, E2 y E3.
 | ---------- | ------- | ------------------------------------------------------------- |
 | 2026-11-16 | E1      | Registro inicial de decisiones D01–D08.                       |
 | 2026-12-03 | E2      | Revisión de decisiones anteriores e incorporación de D09–D24. |
+| 2026-12-16 | E3      | Dataset temporal, serving seudonimizado y dashboard simplificado. |
 
 ## 7. Documentos relacionados
 
@@ -90,3 +109,6 @@ y sus justificaciones durante E1, E2 y E3.
 - [Informe E1](entregas/E1/informe.pdf)
 - [Informe E2](entregas/E2/informe.pdf)
 - [Notebook E2](entregas/E2/src/pipeline.ipynb)
+- [Notebook E3](entregas/E3/src/pipeline_e3.ipynb)
+- [Dashboard](dashboard/)
+- [Exportador de serving](entregas/E3/src/export_dashboard.py)

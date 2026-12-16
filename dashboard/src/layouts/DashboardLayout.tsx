@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 
 import {
   userNavigation,
-  deviceNavigation,
   adminNavigation,
 } from "@/config/navigation"
 
@@ -104,19 +103,11 @@ export default function DashboardLayout({
         <nav className="flex-1 space-y-8 overflow-y-auto p-4">
 
           {role === "user" && (
-            <>
-              <NavigationGroup
-                title="Mi portal"
-                items={userNavigation}
-                onNavigate={() => setMobileOpen(false)}
-              />
-
-              <NavigationGroup
-                title="Dispositivos"
-                items={deviceNavigation}
-                onNavigate={() => setMobileOpen(false)}
-              />
-            </>
+            <NavigationGroup
+              title="Mi portal"
+              items={userNavigation}
+              onNavigate={() => setMobileOpen(false)}
+            />
           )}
 
           {role === "admin" && (

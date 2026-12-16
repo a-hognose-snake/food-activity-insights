@@ -8,36 +8,11 @@ import {
 } from "react-router-dom"
 
 import LoginPage from "@/pages/auth/LoginPage"
-import OverviewPage from "@/pages/user/OverviewPage"
+import UserOverviewPage from "@/pages/user/OverviewPage"
+import AdminOverviewPage from "@/pages/admin/OverviewPage"
 import DashboardLayout from "@/layouts/DashboardLayout"
 
-import {
-  userNavigation,
-  deviceNavigation,
-  adminNavigation,
-} from "@/config/navigation"
-
 type Role = "user" | "admin"
-
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <div className="space-y-2">
-
-      <h1 className="text-3xl font-bold tracking-tight">
-        {title}
-      </h1>
-
-      <p className="text-muted-foreground">
-        Módulo pendiente de implementación.
-      </p>
-
-      <div className="mt-6 flex h-64 items-center justify-center rounded-xl border border-dashed bg-white text-sm text-muted-foreground">
-        Próximamente
-      </div>
-
-    </div>
-  )
-}
 
 export default function App() {
 
@@ -92,38 +67,18 @@ export default function App() {
         >
 
           {role === "user" && (
-            <>
-
-              <Route
-                path="/user/overview"
-                element={<OverviewPage />}
-              />
-
-              {[
-                ...userNavigation.filter(
-                  (item) => item.path !== "/user/overview"
-                ),
-                ...deviceNavigation,
-              ].map((item) => (
-                <Route
-                  key={item.path}
-                  path={item.path}
-                  element={<PlaceholderPage title={item.title} />}
-                />
-              ))}
-
-            </>
+            <Route
+              path="/user/overview"
+              element={<UserOverviewPage />}
+            />
           )}
 
-          {role === "admin" &&
-            adminNavigation.map((item) => (
-              <Route
-                key={item.path}
-                path={item.path}
-                element={<PlaceholderPage title={item.title} />}
-              />
-            ))
-          }
+          {role === "admin" && (
+            <Route
+              path="/admin/overview"
+              element={<AdminOverviewPage />}
+            />
+          )}
 
         </Route>
 

@@ -23,7 +23,7 @@ recomendaciones médicas ni evaluaciones clínicas.
 | ------- | ------------------------------------------------------------------------------ | ---------- |
 | **E1**  | Diseño de datos, fuentes, modelos OLTP/OLAP, consultas y arquitectura inicial. | Completada |
 | **E2**  | Ingesta, procesamiento, calidad de datos y pipeline reproducible.              | Completada |
-| **E3**  | Producto analítico final, arquitectura y operación.                            | Pendiente  |
+| **E3**  | Producto analítico final, arquitectura y operación.                            | Completada |
 
 ### Entrega 1 — Diseño de datos
 
@@ -49,6 +49,24 @@ local mediante DuckDB y Python, y almacenamiento analítico en formato Parquet.
 Adicionalmente, se evalúa el rendimiento de distintos formatos de almacenamiento
 y estrategias de particionamiento, junto con un análisis de escalabilidad para
 determinar la eventual necesidad de procesamiento distribuido.
+
+### Entrega 3 — Producto analítico y arquitectura final
+
+- [Ver informe E3](entregas/E3/informe.pdf)
+- [Ver notebook E3](entregas/E3/src/pipeline_e3.ipynb)
+- [Ver script de tabla de modelamiento](entregas/E3/src/build_modeling_dataset.py)
+- [Ver script de exportación del dashboard](entregas/E3/src/export_dashboard.py)
+- [Ver anexos E3](entregas/E3/anexos/)
+
+E3 conserva el objetivo descriptivo. La tabla de modelamiento tiene una fila por
+usuario-día, diez features, una ventana temporal de siete días que excluye el día
+actual y una separación cronológica. El baseline es el promedio histórico de pasos
+por usuario calculado sólo con el período de entrenamiento.
+
+El producto web se limita a dos vistas completas: resumen personal y resumen global
+de administrador. React consume JSON agregado y seudonimizado; no publica Gold
+completo, Silver ni mediciones originales. El cambio entre roles es una simulación
+académica, no autenticación ni autorización.
 
 ## Datos del proyecto
 
@@ -434,11 +452,66 @@ Estructura objetivo del repositorio:
 │   │   └── src/
 │   │       └── pipeline.ipynb
 │   └── E3/
+│       ├── src/
+│       ├── anexos/
+│       └── informe.pdf
+├── dashboard/                 # React + TypeScript
 ├── datos_proyecto_INF3862/    # Datos locales
 └── datos_procesados/          # Resultados locales
 ```
 
 Los datos originales y procesados se mantienen fuera del control de versiones.
+
+## Arquitectura final de E3
+
+```mermaid
+flowchart LR
+    A[Food.com + wearable] --> B[Bronze local / originales]
+    B --> C[DuckDB + Python]
+    C --> D[Silver Parquet + validaciones]
+    D --> E[Gold usuario-día]
+    E --> F[Serving agregado y seudonimizado]
+    F --> G[React + TypeScript + Vite]
+    G --> H[GitHub Pages]
+    I[GitHub Actions + checksums] --> G
+    J[README + decisiones + metadata] -. gobierno .-> E
+```
+
+La exportación es batch. Con el alcance académico, una modificación en origen se
+refleja al volver a ejecutar E2/E3, regenerar los JSON de serving y desplegar desde
+GitHub Actions; no existe latencia de tiempo real. Para recuperación se reprocesa la
+partición o rango afectado desde Bronze/Silver, se validan recuentos y claves y se
+reemplaza el artefacto completo de serving. La escritura idempotente evita duplicar
+filas. La fecha de exportación y el SHA-256 permiten identificar el snapshot.
+
+### Alternativas tecnológicas por capa
+
+| Capa | Alternativas consideradas | Elección E3 | Justificación |
+| --- | --- | --- | --- |
+| Almacenamiento analítico | Parquet local, PostgreSQL, lakehouse administrado | Parquet local | El volumen procesado cabe en un equipo; conserva columnar, compresión y lectura con DuckDB sin operar un servicio. |
+| Procesamiento | pandas, DuckDB, Spark | DuckDB + pandas | DuckDB resolvió la muestra de 3,2 millones de mediciones en local; Spark agregaría shuffle y operación sin evidencia de necesidad. |
+| Serving | API, base OLAP administrada, JSON estático | JSON estático agregado | Dos vistas y datos históricos caben en un patrón de acceso fijo; GitHub Pages no necesita backend ni secretos. |
+| Visualización | Tableau/Power BI, Superset, React | React + Recharts | Permite una experiencia web simple, responsiva, versionada y desplegable con el repositorio. |
+| Orquestación | GitHub Actions, Airflow, Prefect | GitHub Actions para Pages | Suficiente para build/despliegue; Airflow quedaría pospuesto hasta tener cargas incrementales productivas. |
+
+### Costo, operación y gobierno
+
+- En el proyecto académico el costo marginal esperado está en **decenas de dólares
+  o menos por mes**: GitHub, GitHub Pages y Actions se mantienen dentro de planes
+  gratuitos; el procesamiento usa recursos locales.
+- Una evolución productiva con almacenamiento, orquestación y BI administrados podría
+  alcanzar **cientos de dólares mensuales**, determinados por retención, consultas,
+  frecuencia de actualización y transferencia de datos. Spark o un warehouse sólo
+  serían incorporados cuando el volumen o la concurrencia lo justificaran.
+- Se monitorean fallos de build/exportación, recuentos, claves nulas/duplicadas,
+  retención Silver, cobertura por fuente, latencia de sincronización y fecha/hash del
+  snapshot. No se simulan alertas en tiempo real.
+- Como el producto es descriptivo, la degradación de modelo y el reentrenamiento no
+  aplican. Sí aplica vigilar cambios de esquema, deriva de cobertura y validez de las
+  métricas.
+- AuthorId y RecipeId no se publican en los JSON del dashboard. Los roles son
+  simulados, no existen credenciales reales y GitHub Pages sirve sólo datos
+  agregados permitidos para la entrega.
 
 ## Limitaciones y supuestos
 
@@ -472,19 +545,21 @@ Los datos originales y procesados se mantienen fuera del control de versiones.
 - La estrategia de actualización incremental, idempotencia y recuperación ante
   fallos requiere validación operacional adicional.
 
-## Próximas etapas
+## Reproducción de E3
 
-### E3 — Producto analítico y arquitectura final
+```bash
+uv sync
+uv run python entregas/E3/src/build_modeling_dataset.py
+uv run python entregas/E3/src/export_dashboard.py --allow-public-export
+uv run python entregas/E3/src/generate_report.py
+cd dashboard
+npm ci
+npm run build
+```
 
-- Consolidar el dataset analítico a nivel usuario-día.
-- Construir un dashboard descriptivo con al menos tres indicadores.
-- Incorporar variables y agregaciones de ventana temporal.
-- Evaluar y justificar las plataformas tecnológicas.
-- Comparar alternativas de almacenamiento y procesamiento.
-- Estimar los costos operacionales de la arquitectura.
-- Documentar la arquitectura definitiva.
-- Definir mecanismos de calidad, versionado, actualización y operación.
-- Incorporar criterios de seguridad, acceso y gobierno de datos.
+El notebook `entregas/E3/src/pipeline_e3.ipynb` ejecuta el mismo flujo de
+modelamiento y deja las evidencias en `entregas/E3/anexos/`. El dashboard se prueba
+con `npm run dev` desde `dashboard/` y se publica mediante GitHub Actions.
 
 ## Registro de decisiones
 
