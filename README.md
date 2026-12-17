@@ -52,7 +52,7 @@ determinar la eventual necesidad de procesamiento distribuido.
 
 ### Entrega 3 — Producto analítico y arquitectura final
 
-- [Ver Producto analítico final](https://a-hognose-snake.github.io/food-activity-insights/#/login)
+- [Ver producto analítico final](https://a-hognose-snake.github.io/food-activity-insights/#/login)
 - [Ver informe E3](entregas/E3/informe.pdf)
 - [Ver notebook E3](entregas/E3/src/pipeline_e3.ipynb)
 - [Ver script de tabla de modelamiento](entregas/E3/src/build_modeling_dataset.py)
