@@ -27,7 +27,7 @@ recomendaciones médicas ni evaluaciones clínicas.
 
 ### Entrega 1 — Diseño de datos
 
-[Ver informe E1](entregas/E1/informe.pdf)
+- [Ver informe E1](entregas/E1/informe.pdf)
 
 El informe contiene tres páginas de desarrollo y siete páginas de anexos,
 incluyendo los modelos de datos, las consultas transaccionales y analíticas, y
